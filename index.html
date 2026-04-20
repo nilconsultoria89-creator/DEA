@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard DEA – Eficiência dos Cursos de Licenciatura em Educação Física dos IFs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#031510;--g2:#072a18;--g3:#0c4224;--g4:#135c32;
+  --g5:#1a7a44;--g6:#23a05a;--g7:#2ec86e;--acc:#38e87a;
+  --acc2:#80f5ab;--acc3:#bcfcd4;
+  --gold:#c8950f;--gold2:#f5c030;
+  --bg:#edf4ef;--bg2:#daeee2;--card:#fff;
+  --txt:#122018;--txt2:#2c4a38;--txt3:#587868;
+  --brd:#b0d0bc;--brd2:#84b094;
+  --amber:#f59e0b;--amber-lt:#fef3c7;
+  --red:#ef4444;--red-lt:#fee2e2;
+  --sh1:0 2px 14px rgba(3,21,16,.09);
+  --sh2:0 6px 28px rgba(3,21,16,.15);
+  --r:14px;--r2:9px;--r3:6px;
+  font-family:'Inter',system-ui,sans-serif;color:var(--txt);
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:3px}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg)}
+
+/* ── TOPBAR ─────────────────────────────────────────────────── */
+.topbar{
+  height:40px;min-height:40px;flex-shrink:0;
+  background:var(--g1);display:flex;align-items:center;
+  gap:11px;padding:0 20px;border-bottom:2px solid var(--g5);z-index:300;}
+.tb-logo{width:26px;height:26px;border-radius:6px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--g5),var(--acc));
+  display:flex;align-items:center;justify-content:center;}
+.tb-logo svg{width:14px;height:14px;color:#fff}
+.tb-name{font-size:12.5px;font-weight:800;color:#d0ecdc;letter-spacing:.1px}
+.tb-div{width:1px;height:18px;background:#183028}
+.tb-sub{font-size:10.5px;color:#406050}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-badge{background:linear-gradient(135deg,rgba(200,149,15,.22),rgba(200,149,15,.08));
+  border:1px solid rgba(200,149,15,.4);border-radius:20px;padding:3px 11px;
+  font-size:9.5px;font-weight:800;color:var(--gold2);letter-spacing:.5px;
+  text-transform:uppercase;font-family:'DM Mono',monospace;}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 8px var(--acc);animation:blink 2.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* ── HEADER SPLASH ──────────────────────────────────────────── */
+.header{
+  flex-shrink:0;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,var(--g1) 0%,var(--g2) 22%,var(--g3) 52%,var(--g4) 76%,var(--g5) 100%);
+  border-bottom:2px solid rgba(56,232,122,.2);}
+.header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 500px 220px at 5% 60%,rgba(56,232,122,.07),transparent),
+    radial-gradient(ellipse 280px 180px at 70% 20%,rgba(200,149,15,.06),transparent);
+  pointer-events:none;}
+
+.splash-row{display:flex;align-items:center;padding:14px 22px 0;position:relative;z-index:1;gap:0}
+
+.medal-wrap{display:flex;flex-direction:column;align-items:center;
+  padding-right:18px;border-right:1px solid rgba(255,255,255,.1);flex-shrink:0;}
+.medal{width:52px;height:52px;border-radius:50%;
+  background:conic-gradient(var(--gold2) 0deg,var(--gold) 60deg,var(--gold2) 120deg,#fff0a0 180deg,var(--gold) 240deg,var(--gold2) 300deg,var(--gold) 360deg);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(200,149,15,.45);font-size:20px;color:var(--g2);}
+.medal-lbl{font-size:8px;font-weight:800;color:var(--gold2);text-transform:uppercase;
+  letter-spacing:.6px;margin-top:4px;text-align:center;white-space:nowrap;}
+
+.splash-brand{display:flex;flex-direction:column;padding:0 18px;
+  border-right:1px solid rgba(255,255,255,.1);flex-shrink:0;}
+.s-eye{font-size:8px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+  color:rgba(128,245,171,.6);display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.s-eye::before{content:'';width:14px;height:2px;border-radius:1px;
+  background:linear-gradient(90deg,var(--acc),transparent)}
+.s-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;
+  color:#daf0e4;line-height:1.25;}
+.s-title em{font-style:italic;color:var(--acc2)}
+
+.splash-mid{flex:1;padding:0 16px;display:flex;flex-direction:column;gap:6px}
+.s-sub{font-size:10px;color:rgba(150,218,174,.8);line-height:1.5}
+.s-pills{display:flex;gap:6px;flex-wrap:wrap}
+.s-pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r3);padding:5px 9px;display:flex;flex-direction:column;align-items:center;}
+.s-pn{font-size:13px;font-weight:900;color:var(--acc2);line-height:1;
+  display:block;font-family:'DM Mono',monospace;}
+.s-pl{font-size:7px;color:rgba(150,218,174,.65);letter-spacing:.3px;margin-top:2px;white-space:nowrap}
+
+.score-wrap{display:flex;gap:7px;align-items:center;flex-shrink:0;padding-left:14px;}
+.score-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r2);padding:6px 10px;text-align:center;min-width:52px;}
+.score-n{font-size:16px;font-weight:900;line-height:1;display:block;font-family:'DM Mono',monospace;}
+.score-n.gld{color:var(--gold2)}.score-n.grn{color:var(--acc2)}.score-n.red{color:#fca5a5}
+.score-l{font-size:7px;color:rgba(150,218,174,.6);letter-spacing:.3px;margin-top:2px;white-space:nowrap}
+
+.waves{height:28px;overflow:hidden;position:relative;z-index:1;}
+.waves svg{display:block;width:100%;height:100%}
+
+/* ── FILTER BAR ─────────────────────────────────────────────── */
+.filterbar{
+  flex-shrink:0;background:rgba(0,0,0,.22);
+  border-top:1px solid rgba(255,255,255,.06);
+  padding:9px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  z-index:1;position:relative;}
+.filterbar label{color:rgba(150,218,174,.7);font-size:9.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  color:rgba(150,218,174,.7);border-radius:20px;padding:4px 12px;
+  font-size:9.5px;cursor:pointer;transition:all .18s;user-select:none;
+  font-family:'DM Mono',monospace;font-weight:500;}
+.chip:hover{background:var(--g5);border-color:var(--acc);}
+.chip.active{background:var(--g5);border-color:var(--acc);color:#fff;font-weight:700;}
+.chip-all{background:rgba(56,232,122,.15) !important;}
+
+/* ── ABAS NAV ───────────────────────────────────────────────── */
+.tab-nav{
+  flex-shrink:0;background:rgba(0,0,0,.30);
+  border-top:1px solid rgba(56,232,122,.1);
+  display:flex;align-items:center;overflow-x:auto;z-index:2;position:relative;}
+.tab-nav::-webkit-scrollbar{height:2px}
+.tab-nav::-webkit-scrollbar-thumb{background:rgba(56,232,122,.35)}
+.tnav-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 20px;cursor:pointer;outline:none;
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  color:rgba(150,218,174,.55);font-size:10px;font-weight:700;
+  letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;
+  transition:all .18s;font-family:'Inter',sans-serif;}
+.tnav-btn:hover{color:rgba(150,218,174,.9);background:rgba(255,255,255,.04)}
+.tnav-btn.act{color:var(--acc2);border-bottom-color:var(--acc);
+  background:rgba(56,232,122,.09)}
+.tnav-btn svg{width:13px;height:13px;flex-shrink:0}
+
+/* ── CONTEÚDO ───────────────────────────────────────────────── */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px 20px;background:var(--bg)}
+.tab-pane{display:none;animation:fadeUp .26s ease both}
+.tab-pane.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── KPI ROW ────────────────────────────────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.kpi-card{
+  background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh1);
+  border-left:4px solid var(--g5);display:flex;flex-direction:column;gap:3px;
+  transition:transform .2s,box-shadow .2s;}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.kpi-label{font-size:9px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.kpi-value{font-size:1.7rem;font-weight:800;color:var(--g3);font-family:'DM Mono',monospace;line-height:1;}
+.kpi-sub{font-size:9.5px;color:var(--txt3);}
+.kpi-badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:8.5px;font-weight:700;margin-top:3px;}
+.kpi-badge.green{background:var(--bg2);color:var(--g3);}
+.kpi-badge.amber{background:var(--amber-lt);color:#78350f;}
+.kpi-badge.red{background:var(--red-lt);color:#991b1b;}
+
+/* ── SECTION LABEL ──────────────────────────────────────────── */
+.section-lbl{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--txt3);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+/* ── GRIDS ──────────────────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.g-full{margin-bottom:16px;}
+.span2{grid-column:span 2;}
+
+/* ── CARD ───────────────────────────────────────────────────── */
+.card{
+  background:var(--card);border-radius:var(--r);border:1px solid var(--brd);
+  padding:16px 18px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:13px;}
+.card-title{
+  font-size:10px;font-weight:800;color:var(--g3);
+  display:flex;align-items:center;gap:7px;
+  padding-bottom:10px;border-bottom:2px solid var(--bg2);
+  text-transform:uppercase;letter-spacing:.7px;}
+.card-title .dot{width:9px;height:9px;border-radius:50%;background:var(--g5);flex-shrink:0;}
+.chart-wrap{position:relative;flex:1;min-height:0;}
+
+/* ── RANKING TABLE ──────────────────────────────────────────── */
+.rank-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+.rank-table th{
+  background:var(--bg2);color:var(--g3);font-weight:700;
+  padding:9px 11px;text-align:left;border-bottom:2px solid var(--brd);
+  font-size:9px;text-transform:uppercase;letter-spacing:.05em;}
+.rank-table td{padding:9px 11px;border-bottom:1px solid var(--bg2);vertical-align:middle;}
+.rank-table tr:hover td{background:var(--bg2);}
+.rank-num{
+  font-family:'DM Mono',monospace;font-weight:700;font-size:.9rem;
+  width:32px;height:32px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--bg2);color:var(--g3);}
+.rank-num.gold{background:#fef3c7;color:#78350f;}
+.rank-num.silver{background:#f1f5f9;color:#475569;}
+.rank-num.bronze{background:#fef9ee;color:#7c2d12;}
+.rank-num.bottom{background:var(--red-lt);color:#991b1b;}
+.score-bar-wrap{display:flex;align-items:center;gap:7px;}
+.score-bar{height:7px;border-radius:4px;flex:1;background:var(--bg2);overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--g5),var(--acc));
+  transition:width .8s cubic-bezier(.4,0,.2,1);}
+.score-num{font-family:'DM Mono',monospace;font-size:.78rem;font-weight:700;
+  color:var(--g3);min-width:48px;text-align:right;}
+
+/* ── STATUS PILLS ───────────────────────────────────────────── */
+.pill{border-radius:20px;padding:3px 10px;font-size:9px;font-weight:700;display:inline-block;}
+.pill.efic{background:var(--bg2);color:var(--g3);}
+.pill.slack{background:var(--amber-lt);color:#78350f;}
+.pill.inef{background:var(--red-lt);color:#991b1b;}
+
+/* ── HEATMAP ────────────────────────────────────────────────── */
+.heatmap{width:100%;border-collapse:collapse;font-size:.78rem;}
+.heatmap th{
+  background:var(--bg2);color:var(--g3);font-weight:700;
+  padding:7px 5px;text-align:center;border:1px solid var(--brd);
+  font-size:9px;text-transform:uppercase;letter-spacing:.04em;}
+.heatmap td{
+  padding:7px 5px;text-align:center;border:1px solid var(--brd);
+  font-family:'DM Mono',monospace;font-size:.79rem;font-weight:600;
+  transition:transform .15s;}
+.heatmap td:hover{transform:scale(1.12);z-index:1;position:relative;}
+.hm-efic{background:#d1fae5;color:#064e3b;}
+.hm-slack{background:#fef3c7;color:#78350f;}
+.hm-inef{background:#fee2e2;color:#7f1d1d;}
+.hm-dmu{background:var(--bg2);color:var(--g3);font-weight:800;
+  text-align:left;padding-left:10px;}
+
+/* ── LEGENDA INTEGRADA ──────────────────────────────────────── */
+.legend-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  padding-top:12px;border-top:1px solid var(--brd);margin-top:4px;}
+.legend-col{display:flex;flex-direction:column;gap:5px;}
+.legend-head{display:flex;align-items:center;gap:7px;}
+.legend-swatch{width:14px;height:14px;border-radius:3px;flex-shrink:0;border:1px solid;}
+.legend-head strong{font-size:10px;font-weight:800;color:var(--txt);}
+.legend-desc{font-size:10px;color:var(--txt3);line-height:1.55;padding-left:21px;}
+
+/* ── ABA INFOGRÁFICOS ───────────────────────────────────────── */
+
+/* Cabeçalho de cada dimensão */
+.dim-header{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 18px;border-radius:var(--r2);
+  margin-bottom:13px;
+  background:linear-gradient(135deg,var(--g3) 0%,var(--g5) 100%);
+  box-shadow:var(--sh1);}
+.dim-header-num{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;color:#fff;font-family:'DM Mono',monospace;}
+.dim-header-label{font-size:12px;font-weight:800;color:#fff;
+  letter-spacing:.25px;text-transform:uppercase;}
+.dim-header-sub{font-size:9px;color:rgba(255,255,255,.6);margin-top:2px;}
+
+/* Grade de cartões */
+.ig-grid{display:grid;gap:14px;margin-bottom:22px;}
+.ig-grid.cols4{grid-template-columns:repeat(4,1fr)}
+.ig-grid.cols2{grid-template-columns:repeat(2,1fr)}
+.ig-grid.cols1{grid-template-columns:1fr}
+
+/* Cartão de infográfico */
+.ig-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r);
+  box-shadow:var(--sh1);overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:transform .22s,box-shadow .22s;}
+.ig-card:hover{transform:translateY(-4px);box-shadow:var(--sh2);}
+
+.ig-card-head{
+  padding:11px 14px 10px;border-bottom:1px solid var(--bg2);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.ig-card-title{font-size:11px;font-weight:800;color:var(--g3);line-height:1.4;flex:1;}
+.ig-card-out{
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;
+  background:var(--bg2);color:var(--g5);
+  border-radius:20px;padding:3px 9px;white-space:nowrap;flex-shrink:0;}
+
+/* Pré-visualização da imagem */
+.ig-preview{
+  flex:1;min-height:170px;overflow:hidden;
+  background:var(--bg);position:relative;
+  display:flex;align-items:center;justify-content:center;}
+.ig-preview img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .35s ease;}
+.ig-card:hover .ig-preview img{transform:scale(1.04);}
+.ig-fallback{
+  display:flex;flex-direction:column;align-items:center;
+  gap:9px;padding:24px;text-align:center;}
+.ig-fallback svg{width:34px;height:34px;color:var(--brd2);}
+.ig-fallback p{font-size:10px;color:var(--txt3);line-height:1.55}
+.ig-fallback p strong{color:var(--g4);}
+
+/* Rodapé do cartão */
+.ig-card-foot{
+  padding:10px 14px;border-top:1px solid var(--bg2);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(135deg,rgba(26,122,68,.03),rgba(56,232,122,.02));}
+.ig-open-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--g4),var(--g5));
+  color:#fff;border-radius:var(--r3);padding:7px 14px;
+  font-size:9.5px;font-weight:700;text-decoration:none;
+  letter-spacing:.15px;transition:all .18s;}
+.ig-open-btn:hover{
+  background:linear-gradient(135deg,var(--g5),var(--g6));
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(26,122,68,.32);}
+.ig-open-btn svg{width:12px;height:12px;}
+.ig-dim-tag{
+  font-size:9px;color:var(--txt3);font-style:italic;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+
+/* ── FOOTER ─────────────────────────────────────────────────── */
+.footer{background:var(--g1);color:rgba(150,218,174,.3);font-size:9px;
+  text-align:center;padding:5px;letter-spacing:.3px;
+  border-top:1px solid rgba(255,255,255,.05);flex-shrink:0;}
+
+/* ── RESPONSIVO ─────────────────────────────────────────────── */
+@media(max-width:1100px){
+  html,body{height:auto;overflow:auto}
+  .kpi-row,.g3{grid-template-columns:repeat(2,1fr)}
+  .g2{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+  .legend-strip{grid-template-columns:1fr}
+  .ig-grid.cols4{grid-template-columns:repeat(2,1fr)}
+  .ig-grid.cols2{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .g3,.ig-grid.cols4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M10 3L17 7v6l-7 4L3 13V7l7-4z"/>
+    </svg>
+  </div>
+  <span class="tb-name">Dashboard DEA · Eficiência dos Cursos de Licenciatura em Educação Física dos IFs</span>
+  <div class="tb-div"></div>
+  <span class="tb-sub">Modelo BCC-O · Retornos Variáveis de Escala · 8 DMUs · 7 Indicadores · 3 Dimensões</span>
+  <div class="tb-r">
+    <div class="tb-dot"></div>
+    <span class="tb-badge">BCC-O · Output-Oriented</span>
+  </div>
+</div>
+
+<!-- HEADER SPLASH -->
+<div class="header">
+  <div class="splash-row">
+    <div class="medal-wrap">
+      <div class="medal">📊</div>
+      <div class="medal-lbl">Análise<br>DEA</div>
+    </div>
+    <div class="splash-brand">
+      <div class="s-eye">Benchmarking · Data Envelopment Analysis</div>
+      <h1 class="s-title">Dashboard DEA —<br><em>Análise de Eficiência</em></h1>
+    </div>
+    <div class="splash-mid">
+      <p class="s-sub">Modelo BCC orientado a outputs (BCC-O) · Software OSDEA-GUI-v0.2.jar<br>Cursos de Licenciatura em Educação Física dos Institutos Federais · Tese UFC (2026)</p>
+      <div class="s-pills">
+        <div class="s-pill"><span class="s-pn">8</span><span class="s-pl">DMUs</span></div>
+        <div class="s-pill"><span class="s-pn">7</span><span class="s-pl">Indicadores</span></div>
+        <div class="s-pill"><span class="s-pn">3</span><span class="s-pl">Dimensões</span></div>
+        <div class="s-pill"><span class="s-pn">DMU7</span><span class="s-pl">Benchmark ★</span></div>
+      </div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-box"><span class="score-n gld">1,0</span><span class="score-l">Escore máx.</span></div>
+      <div class="score-box"><span class="score-n grn">DMU7</span><span class="score-l">Referência</span></div>
+      <div class="score-box"><span class="score-n red">0,60</span><span class="score-l">Escore mín.</span></div>
+    </div>
+  </div>
+
+  <!-- Ondas animadas -->
+  <div class="waves">
+    <svg viewBox="0 0 1440 28" preserveAspectRatio="none">
+      <defs>
+        <style>
+          @keyframes w1{0%,100%{d:path("M0,14 C240,4 480,24 720,14 C960,4 1200,22 1440,14 L1440,28 L0,28Z")}50%{d:path("M0,18 C240,7 480,28 720,18 C960,7 1200,26 1440,18 L1440,28 L0,28Z")}}
+          @keyframes w2{0%,100%{d:path("M0,21 C360,10 720,28 1080,17 C1260,10 1380,22 1440,21 L1440,28 L0,28Z")}50%{d:path("M0,15 C360,4 720,22 1080,11 C1260,4 1380,16 1440,15 L1440,28 L0,28Z")}}
+          .wa1{animation:w1 6s ease-in-out infinite}.wa2{animation:w2 9s ease-in-out infinite reverse}
+        </style>
+      </defs>
+      <path class="wa1" d="M0,14 C240,4 480,24 720,14 C960,4 1200,22 1440,14 L1440,28 L0,28Z" fill="rgba(255,255,255,0.06)"/>
+      <path class="wa2" d="M0,21 C360,10 720,28 1080,17 C1260,10 1380,22 1440,21 L1440,28 L0,28Z" fill="rgba(255,255,255,0.04)"/>
+    </svg>
+  </div>
+
+  <!-- FILTER BAR — exibida apenas na aba de análise -->
+  <div class="filterbar" id="filterBar">
+    <label>Filtrar DMUs:</label>
+    <div class="filter-chips" id="chipContainer">
+      <span class="chip chip-all active" data-dmu="all" onclick="toggleFilter(this)">Todas as DMUs</span>
+      <span class="chip" data-dmu="DMU1" onclick="toggleFilter(this)">DMU1</span>
+      <span class="chip" data-dmu="DMU2" onclick="toggleFilter(this)">DMU2</span>
+      <span class="chip" data-dmu="DMU3" onclick="toggleFilter(this)">DMU3</span>
+      <span class="chip" data-dmu="DMU4" onclick="toggleFilter(this)">DMU4</span>
+      <span class="chip" data-dmu="DMU5" onclick="toggleFilter(this)">DMU5</span>
+      <span class="chip" data-dmu="DMU6" onclick="toggleFilter(this)">DMU6</span>
+      <span class="chip" data-dmu="DMU7" onclick="toggleFilter(this)">DMU7 ★</span>
+      <span class="chip" data-dmu="DMU8" onclick="toggleFilter(this)">DMU8</span>
+    </div>
+  </div>
+
+  <!-- NAVEGAÇÃO DAS ABAS -->
+  <div class="tab-nav">
+    <button class="tnav-btn act" id="tb0" onclick="showTab(0)">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M3 17V9M8 17V5M12 17v-7M16 17V7"/>
+      </svg>
+      Análise de Eficiência DEA
+    </button>
+    <button class="tnav-btn" id="tb1" onclick="showTab(1)">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="14" height="14" rx="2"/>
+        <path d="M3 8h14M8 3v14"/>
+      </svg>
+      Consolidação de Dados DEA — Infográficos
+    </button>
+  </div>
+</div>
+
+<!-- CONTEÚDO -->
+<div class="content">
+
+<!-- ════ ABA 0 · ANÁLISE DE EFICIÊNCIA DEA ════════════════════ -->
+<div class="tab-pane show" id="p0">
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Melhor Score Geral</div>
+      <div class="kpi-value" id="kpi-best">—</div>
+      <div class="kpi-sub" id="kpi-best-dmu">—</div>
+      <span class="kpi-badge green" id="kpi-best-badge">🏆 Referência (benchmark)</span>
+    </div>
+    <div class="kpi-card" style="border-left-color:var(--amber)">
+      <div class="kpi-label">Média do Conjunto</div>
+      <div class="kpi-value" id="kpi-avg" style="color:var(--g5)">—</div>
+      <div class="kpi-sub">Média de todas as DMUs filtradas</div>
+      <span class="kpi-badge amber" id="kpi-avg-badge">—</span>
+    </div>
+    <div class="kpi-card" style="border-left-color:var(--red)">
+      <div class="kpi-label">Menor Score Geral</div>
+      <div class="kpi-value" id="kpi-worst" style="color:var(--red)">—</div>
+      <div class="kpi-sub" id="kpi-worst-dmu">—</div>
+      <span class="kpi-badge red">⚠️ Maior lacuna de eficiência</span>
+    </div>
+    <div class="kpi-card" style="border-left-color:var(--acc)">
+      <div class="kpi-label">Total de Indicadores Avaliados</div>
+      <div class="kpi-value" id="kpi-efic" style="color:var(--g5)">7</div>
+      <div class="kpi-sub">por DMU · modelo BCC-O</div>
+      <span class="kpi-badge green" id="kpi-efic-pct">—</span>
+    </div>
+  </div>
+
+  <!-- Score por indicador — largura total -->
+  <div class="g-full">
+    <div class="card" style="min-height:360px;">
+      <div class="card-title">
+        <span class="dot"></span>Score de Eficiência por Indicador — Comparação entre DMUs
+      </div>
+      <div class="chart-wrap" style="height:300px;"><canvas id="chartIndicador"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Eficiência por dimensão + Mapa de calor -->
+  <div class="g2">
+    <div class="card" style="min-height:340px;">
+      <div class="card-title"><span class="dot"></span>Eficiência Média por Dimensão</div>
+      <div class="chart-wrap" style="height:270px;"><canvas id="chartDimensao"></canvas></div>
+    </div>
+    <div class="card" style="min-height:340px;">
+      <div class="card-title"><span class="dot"></span>Mapa de Calor — Score por DMU × Indicador</div>
+      <div style="overflow-x:auto;">
+        <table class="heatmap" id="heatmapTable"></table>
+      </div>
+      <!-- Legenda integrada abaixo do mapa de calor -->
+      <div class="legend-strip">
+        <div class="legend-col">
+          <div class="legend-head">
+            <span class="legend-swatch" style="background:#d1fae5;border-color:#6ee7b7;"></span>
+            <strong style="color:#064e3b;">VERDE — Eficiente (Score = 1,0)</strong>
+          </div>
+          <p class="legend-desc">A DMU atingiu a fronteira de eficiência de Pareto sem folgas nos inputs. O output gerado é máximo para o nível de recurso utilizado.</p>
+        </div>
+        <div class="legend-col">
+          <div class="legend-head">
+            <span class="legend-swatch" style="background:#fef3c7;border-color:#fcd34d;"></span>
+            <strong style="color:#78350f;">AMARELO — Com Slack (Score = 1,0 + slack > 0)</strong>
+          </div>
+          <p class="legend-desc">Score BCC-O = 1,0, mas existe folga residual no input. A DMU poderia reduzir seus recursos sem perder output — ineficiência fraca de Pareto.</p>
+        </div>
+        <div class="legend-col">
+          <div class="legend-head">
+            <span class="legend-swatch" style="background:#fee2e2;border-color:#fca5a5;"></span>
+            <strong style="color:#7f1d1d;">VERMELHO — Ineficiente (Score &lt; 1,0)</strong>
+          </div>
+          <p class="legend-desc">O output precisa ser expandido proporcionalmente. Score 0,80 → necessita crescer 25% (1÷0,80). DMU7 é o benchmark de referência universal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranking + Status + Slacks -->
+  <div class="g3">
+    <div class="card" style="min-height:360px;">
+      <div class="card-title"><span class="dot"></span>Ranking Geral das DMUs</div>
+      <table class="rank-table" id="rankTable"></table>
+    </div>
+    <div class="card" style="min-height:360px;">
+      <div class="card-title"><span class="dot"></span>Composição de Status por DMU</div>
+      <div class="chart-wrap" style="height:290px;"><canvas id="chartStatus"></canvas></div>
+    </div>
+    <div class="card" style="min-height:360px;">
+      <div class="card-title"><span class="dot"></span>Slacks de Input por Indicador</div>
+      <div class="chart-wrap" style="height:290px;"><canvas id="chartSlacks"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Radar + Linha de eficiência -->
+  <div class="g2">
+    <div class="card" style="min-height:380px;">
+      <div class="card-title"><span class="dot"></span>Perfil Radar — Eficiência por Indicador</div>
+      <div class="chart-wrap" style="height:310px;"><canvas id="chartRadar"></canvas></div>
+    </div>
+    <div class="card" style="min-height:380px;">
+      <div class="card-title"><span class="dot"></span>Comparativo Score × Linha de Eficiência Plena</div>
+      <div class="chart-wrap" style="height:310px;"><canvas id="chartLinha"></canvas></div>
+    </div>
+  </div>
+
+</div><!-- /p0 -->
+
+<!-- ════ ABA 1 · CONSOLIDAÇÃO DE DADOS DEA — INFOGRÁFICOS ══════ -->
+<div class="tab-pane" id="p1">
+
+  <!-- ── DIMENSÃO 1: Organização Didático-Pedagógica ── -->
+  <div>
+    <div class="dim-header">
+      <div class="dim-header-num">1</div>
+      <div>
+        <div class="dim-header-label">Dimensão — Organização Didático-Pedagógica</div>
+        <div class="dim-header-sub">4 indicadores · Outputs: OUT1 · OUT2 · OUT3 · OUT4</div>
+      </div>
+    </div>
+    <div class="ig-grid cols4">
+
+      <!-- OUT1 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Objetivos do Curso</div>
+          <span class="ig-card-out">OUT1</span>
+        </div>
+        <div class="ig-preview">
+          <img
+            src="https://drive.google.com/thumbnail?id=1FJ5K5jv0GM_GKVP-891RE2CdD6Hd8Caf&sz=w800"
+            alt="Infográfico – Objetivos do Curso (OUT1)"
+            onerror="this.parentElement.innerHTML=igFallback('Objetivos do Curso')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1FJ5K5jv0GM_GKVP-891RE2CdD6Hd8Caf"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Org. Did.-Pedag.</span>
+        </div>
+      </div>
+
+      <!-- OUT2 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Estágio Curricular Supervisionado</div>
+          <span class="ig-card-out">OUT2</span>
+        </div>
+        <div class="ig-preview">
+          <img
+            src="https://drive.google.com/thumbnail?id=1Sm00zCQq1dNUEmxy5RV168bgn5yEgrRa&sz=w800"
+            alt="Infográfico – Estágio Curricular Supervisionado (OUT2)"
+            onerror="this.parentElement.innerHTML=igFallback('Estágio Curricular Supervisionado')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1Sm00zCQq1dNUEmxy5RV168bgn5yEgrRa"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Org. Did.-Pedag.</span>
+        </div>
+      </div>
+
+      <!-- OUT3 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Estágio Supervisionado — Rede Básica de Ensino</div>
+          <span class="ig-card-out">OUT3</span>
+        </div>
+        <div class="ig-preview">
+          <img
+            src="https://drive.google.com/thumbnail?id=1uUBgaAS0A6LWOE9BfzXRq17w0J_Nsw2I&sz=w800"
+            alt="Infográfico – Estágio Supervisionado – Rede Básica de Ensino (OUT3)"
+            onerror="this.parentElement.innerHTML=igFallback('Estágio – Rede Básica de Ensino')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1uUBgaAS0A6LWOE9BfzXRq17w0J_Nsw2I"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Org. Did.-Pedag.</span>
+        </div>
+      </div>
+
+      <!-- OUT4 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Estágio Supervisionado — Relação Teoria e Prática</div>
+          <span class="ig-card-out">OUT4</span>
+        </div>
+        <div class="ig-preview">
+          <img
+            src="https://drive.google.com/thumbnail?id=1c_6GU1mr77NjVphAAv2E_73uvzsJ-E8P&sz=w800"
+            alt="Infográfico – Estágio Supervisionado – Relação Teoria e Prática (OUT4)"
+            onerror="this.parentElement.innerHTML=igFallback('Estágio – Relação Teoria e Prática')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1c_6GU1mr77NjVphAAv2E_73uvzsJ-E8P"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Org. Did.-Pedag.</span>
+        </div>
+      </div>
+
+    </div><!-- /ig-grid -->
+  </div>
+
+  <!-- ── DIMENSÃO 2: Corpo Docente ── -->
+  <div>
+    <div class="dim-header">
+      <div class="dim-header-num">2</div>
+      <div>
+        <div class="dim-header-label">Dimensão — Corpo Docente</div>
+        <div class="dim-header-sub">2 indicadores · Outputs: OUT5 · OUT6</div>
+      </div>
+    </div>
+    <div class="ig-grid cols2">
+
+      <!-- OUT5 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Núcleo Docente Estruturante (NDE)</div>
+          <span class="ig-card-out">OUT5</span>
+        </div>
+        <div class="ig-preview" style="min-height:220px;">
+          <img
+            src="https://drive.google.com/thumbnail?id=1HNsFTwAl1dkRsRsK0sIgnuW6zeo0rUk6&sz=w1200"
+            alt="Infográfico – Núcleo Docente Estruturante (NDE) (OUT5)"
+            onerror="this.parentElement.innerHTML=igFallback('Núcleo Docente Estruturante (NDE)')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1HNsFTwAl1dkRsRsK0sIgnuW6zeo0rUk6"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Corpo Docente</span>
+        </div>
+      </div>
+
+      <!-- OUT6 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Atuação do Colegiado do Curso</div>
+          <span class="ig-card-out">OUT6</span>
+        </div>
+        <div class="ig-preview" style="min-height:220px;">
+          <img
+            src="https://drive.google.com/thumbnail?id=1zqM8JqlRDVBpUN5qNp99j_RCvVIJ9cI0&sz=w1200"
+            alt="Infográfico – Atuação do Colegiado do Curso (OUT6)"
+            onerror="this.parentElement.innerHTML=igFallback('Atuação do Colegiado do Curso')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=1zqM8JqlRDVBpUN5qNp99j_RCvVIJ9cI0"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Corpo Docente</span>
+        </div>
+      </div>
+
+    </div><!-- /ig-grid -->
+  </div>
+
+  <!-- ── DIMENSÃO 3: Infraestrutura ── -->
+  <div>
+    <div class="dim-header">
+      <div class="dim-header-num">3</div>
+      <div>
+        <div class="dim-header-label">Dimensão — Infraestrutura</div>
+        <div class="dim-header-sub">1 indicador · Output: OUT7</div>
+      </div>
+    </div>
+    <div class="ig-grid cols1">
+
+      <!-- OUT7 -->
+      <div class="ig-card">
+        <div class="ig-card-head">
+          <div class="ig-card-title">Espaço de Trabalho do Coordenador de Curso</div>
+          <span class="ig-card-out">OUT7</span>
+        </div>
+        <div class="ig-preview" style="min-height:280px;">
+          <img
+            src="https://drive.google.com/thumbnail?id=13V3ec4vVEDNbeCuWS2K_Ep_nK6oY_PSO&sz=w1600"
+            alt="Infográfico – Espaço de Trabalho do Coordenador de Curso (OUT7)"
+            onerror="this.parentElement.innerHTML=igFallback('Espaço de Trabalho do Coordenador')"
+          />
+        </div>
+        <div class="ig-card-foot">
+          <a href="https://drive.google.com/uc?export=view&id=13V3ec4vVEDNbeCuWS2K_Ep_nK6oY_PSO"
+             target="_blank" rel="noopener noreferrer" class="ig-open-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 3.5H4a3 3 0 100 6h2.5M9.5 3.5H12a3 3 0 010 6H9.5M5.5 8h5"/>
+            </svg>
+            Abrir Infográfico
+          </a>
+          <span class="ig-dim-tag">Infraestrutura</span>
+        </div>
+      </div>
+
+    </div><!-- /ig-grid -->
+  </div>
+
+</div><!-- /p1 -->
+
+</div><!-- /content -->
+
+<div class="footer">
+  Dashboard DEA · Modelo BCC-O · 8 DMUs · 7 Indicadores · 3 Dimensões · Tese de Doutoramento — UFC (2026)
+</div>
+
+<script>
+/* ─── CONTROLE DE ABAS ──────────────────────────────────────── */
+function showTab(i){
+  document.querySelectorAll('.tnav-btn').forEach((b,j)=>b.classList.toggle('act',j===i));
+  document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('show',j===i));
+  /* Filtro de DMUs visível apenas na aba de análise (aba 0) */
+  document.getElementById('filterBar').style.display = i===0 ? 'flex' : 'none';
+}
+
+/* ─── FALLBACK DE IMAGEM ────────────────────────────────────── */
+function igFallback(nome){
+  return `<div class="ig-fallback">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="2" y="2" width="16" height="16" rx="2"/>
+      <path d="M2 8h16M8 2v16"/>
+    </svg>
+    <p>Pré-visualização indisponível.<br>Clique em <strong>"Abrir Infográfico"</strong><br>para visualizar: <em>${nome}</em>.</p>
+  </div>`;
+}
+
+/* ─── DADOS ─────────────────────────────────────────────────── */
+const RAW = {"dmus":["DMU1","DMU2","DMU3","DMU4","DMU5","DMU6","DMU7","DMU8"],"ind_short":["Objetivos","Est. Curr. Sup.","Est. Rede Básica","Est. Teoria/Prát.","NDE","Atua. Colegiado","Espaço Coord."],"ind_full":["Objetivos do Curso","Estágio Curricular Supervisionado","Estágio Supervisionado – Rede de Ed. Básica","Estágio Supervisionado – Teoria e Prática","Núcleo Docente Estruturante (NDE)","Atuação do Colegiado de Curso","Espaço de Trabalho do Coordenador"],"dims":["Organização Didático-Pedagógica","Corpo Docente e Tutorial","Infraestrutura"],"scores_by_ind":{"DMU1":[1.0,1.0,0.8,1.0,0.75,0.5,0.6],"DMU2":[0.8,1.0,0.8,0.8,0.75,1.0,1.0],"DMU3":[0.8,1.0,0.6,0.8,0.75,0.75,0.6],"DMU4":[0.8,0.75,0.6,0.8,0.75,0.75,0.6],"DMU5":[1.0,0.75,0.8,0.8,1.0,1.0,0.4],"DMU6":[0.6,1.0,0.8,0.915,1.0,1.0,0.6],"DMU7":[0.915,1.0,1.0,1.0,1.0,1.0,0.8],"DMU8":[1.0,1.0,0.8,0.6,1.0,0.75,0.6]},"scores_by_dim":{"DMU1":[0.95,0.625,0.6],"DMU2":[0.85,0.875,1.0],"DMU3":[0.8,0.75,0.6],"DMU4":[0.7375,0.75,0.6],"DMU5":[0.8375,1.0,0.4],"DMU6":[0.8288,1.0,0.6],"DMU7":[0.9788,1.0,0.8],"DMU8":[0.85,0.875,0.6]},"slacks_by_ind":{"DMU1":[0,491,30,0,5,491,30],"DMU2":[290,118,0,100,2,118,0],"DMU3":[290,126,30,290,3,126,30],"DMU4":[270,242,40,290,4,242,40],"DMU5":[100,103,20,270,8,103,20],"DMU6":[64,89,0,0,0,89,0],"DMU7":[0,0,0,0,5,0,0],"DMU8":[0,243,20,64,3,243,20]},"ranking":{"DMU1":{"media":0.8071,"rank":6},"DMU2":{"media":0.8786,"rank":2},"DMU3":{"media":0.7571,"rank":7},"DMU4":{"media":0.7214,"rank":8},"DMU5":{"media":0.8214,"rank":4},"DMU6":{"media":0.845,"rank":3},"DMU7":{"media":0.9593,"rank":1},"DMU8":{"media":0.8214,"rank":4}},"status_counts":{"DMU1":{"Eficiente":2,"Ineficiente com Slack":1,"Ineficiente":4},"DMU2":{"Eficiente":1,"Ineficiente com Slack":2,"Ineficiente":4},"DMU3":{"Eficiente":0,"Ineficiente com Slack":1,"Ineficiente":6},"DMU4":{"Eficiente":0,"Ineficiente com Slack":0,"Ineficiente":7},"DMU5":{"Eficiente":0,"Ineficiente com Slack":3,"Ineficiente":4},"DMU6":{"Eficiente":1,"Ineficiente com Slack":2,"Ineficiente":4},"DMU7":{"Eficiente":4,"Ineficiente com Slack":1,"Ineficiente":2},"DMU8":{"Eficiente":1,"Ineficiente com Slack":2,"Ineficiente":4}}};
+
+const DMU_COLORS   = ['#1a7a44','#23a05a','#62d48a','#38e87a','#80f5ab','#0c4224','#135c32','#bcfcd4'];
+const DMU_COLORS_B = ['#0c4224','#1a7a44','#23a05a','#135c32','#38e87a','#031510','#072a18','#62d48a'];
+
+let activeDMUs = [...RAW.dmus];
+let charts = {};
+
+function getFilteredDMUs(){ return activeDMUs; }
+
+function toggleFilter(el){
+  const dmu = el.dataset.dmu;
+  if(dmu === 'all'){
+    activeDMUs = [...RAW.dmus];
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  } else {
+    document.querySelector('[data-dmu="all"]').classList.remove('active');
+    el.classList.toggle('active');
+    const active = [...document.querySelectorAll('.chip.active')]
+      .map(c => c.dataset.dmu).filter(d => d !== 'all');
+    activeDMUs = active.length ? active : [...RAW.dmus];
+    if(!active.length) document.querySelector('[data-dmu="all"]').classList.add('active');
+  }
+  updateAll();
+}
+
+function updateAll(){
+  updateKPIs(); updateChartIndicador(); updateChartDimensao();
+  updateHeatmap(); updateRankTable(); updateChartStatus();
+  updateChartSlacks(); updateChartRadar(); updateChartLinha();
+}
+
+/* ─── KPIs ──────────────────────────────────────────────────── */
+function updateKPIs(){
+  const dmus = getFilteredDMUs();
+  let best={v:-1,d:''}, worst={v:2,d:''}, tot=0, efic=0, total=0;
+  dmus.forEach(d => {
+    const m = RAW.ranking[d].media; tot += m;
+    if(m > best.v)  best  = {v:m, d};
+    if(m < worst.v) worst = {v:m, d};
+    const sc = RAW.status_counts[d];
+    efic += sc['Eficiente']; total += 7;
+  });
+  const avg = tot / dmus.length;
+  document.getElementById('kpi-best').textContent    = best.v.toFixed(4);
+  document.getElementById('kpi-best-dmu').textContent= best.d;
+  document.getElementById('kpi-avg').textContent     = avg.toFixed(4);
+  document.getElementById('kpi-avg-badge').textContent =
+    avg >= 0.9 ? '✅ Alta eficiência' : avg >= 0.75 ? '⚡ Eficiência intermediária' : '⚠️ Abaixo da meta';
+  document.getElementById('kpi-worst').textContent   = worst.v.toFixed(4);
+  document.getElementById('kpi-worst-dmu').textContent = worst.d;
+  document.getElementById('kpi-efic').textContent    = `7`;
+  document.getElementById('kpi-efic-pct').textContent= `${efic}/${total} eficientes (${(efic/total*100).toFixed(1)}%)`;
+}
+
+/* ─── HEATMAP ───────────────────────────────────────────────── */
+function heatCls(s, sl){
+  if(s < 1.0) return 'hm-inef';
+  if(sl > 0)  return 'hm-slack';
+  return 'hm-efic';
+}
+function updateHeatmap(){
+  const dmus = getFilteredDMUs();
+  let html = '<thead><tr><th>DMU</th>';
+  RAW.ind_short.forEach(s => html += `<th>${s}</th>`);
+  html += '</tr></thead><tbody>';
+  dmus.forEach(d => {
+    html += `<tr><td class="hm-dmu">${d}</td>`;
+    RAW.scores_by_ind[d].forEach((sc, i) => {
+      const sl  = RAW.slacks_by_ind[d][i];
+      const cls = heatCls(sc, sl);
+      const tip = sl > 0 ? ` title="Slack: ${sl}"` : '';
+      html += `<td class="${cls}"${tip}>${sc.toFixed(2)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('heatmapTable').innerHTML = html;
+}
+
+/* ─── RANKING TABLE ─────────────────────────────────────────── */
+function updateRankTable(){
+  const dmus   = getFilteredDMUs();
+  const sorted = [...dmus].sort((a,b) => RAW.ranking[a].rank - RAW.ranking[b].rank);
+  let html = `<thead><tr>
+    <th>#</th><th>DMU</th><th>Score</th><th>Efic.</th><th>Slack</th><th>Inef.</th>
+  </tr></thead><tbody>`;
+  sorted.forEach(d => {
+    const rk  = RAW.ranking[d].rank;
+    const cls = rk===1?'gold':rk===2?'silver':rk===3?'bronze':rk>=7?'bottom':'';
+    const m   = RAW.ranking[d].media;
+    const sc  = RAW.status_counts[d];
+    const pct = (m * 100).toFixed(1);
+    html += `<tr>
+      <td><span class="rank-num ${cls}">${rk}</span></td>
+      <td style="font-weight:700;color:var(--g3)">${d}</td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+          <span class="score-num">${m.toFixed(4)}</span>
+        </div>
+      </td>
+      <td><span class="pill efic">${sc['Eficiente']}</span></td>
+      <td><span class="pill slack">${sc['Ineficiente com Slack']}</span></td>
+      <td><span class="pill inef">${sc['Ineficiente']}</span></td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('rankTable').innerHTML = html;
+}
+
+/* ─── GRÁFICOS ──────────────────────────────────────────────── */
+function mkBar(id, labels, datasets, opts={}){
+  const ctx = document.getElementById(id); if(!ctx) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id] = new Chart(ctx, {
+    type:'bar', data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{boxWidth:12,font:{size:10,family:'Inter'},color:'#122018'}},
+        tooltip:{callbacks:{label: ctx=>`  ${ctx.dataset.label}: ${ctx.raw.toFixed?ctx.raw.toFixed(4):ctx.raw}`}},
+      },
+      scales:{
+        y:{min:opts.yMin??0, max:opts.yMax??1.05, grid:{color:'#daeee2'},
+          ticks:{font:{size:10,family:'DM Mono'},color:'#587868', callback:v=>v.toFixed(2)}},
+        x:{grid:{display:false}, ticks:{font:{size:10,family:'Inter'},color:'#122018',maxRotation:opts.xRot??0}},
+        ...opts.extraScales
+      },
+      animation:{duration:600, easing:'easeOutQuart'}
+    }
+  });
+}
+
+function updateChartIndicador(){
+  const dmus = getFilteredDMUs();
+  const datasets = dmus.map((d,i) => ({
+    label:d, data:RAW.scores_by_ind[d],
+    backgroundColor:DMU_COLORS[RAW.dmus.indexOf(d)]+'cc',
+    borderColor:DMU_COLORS_B[RAW.dmus.indexOf(d)],
+    borderWidth:1.5, borderRadius:4,
+  }));
+  mkBar('chartIndicador', RAW.ind_short, datasets, {xRot:22});
+}
+
+function updateChartDimensao(){
+  const dmus = getFilteredDMUs();
+  const datasets = dmus.map((d,i) => ({
+    label:d, data:RAW.scores_by_dim[d],
+    backgroundColor:DMU_COLORS[RAW.dmus.indexOf(d)]+'cc',
+    borderColor:DMU_COLORS_B[RAW.dmus.indexOf(d)],
+    borderWidth:1.5, borderRadius:4,
+  }));
+  mkBar('chartDimensao', ['Org. Did.-Pedag.','Corpo Docente','Infraestrutura'], datasets, {yMax:1.1});
+}
+
+function updateChartStatus(){
+  const dmus = getFilteredDMUs();
+  const ctx  = document.getElementById('chartStatus'); if(!ctx) return;
+  if(charts.chartStatus) charts.chartStatus.destroy();
+  charts.chartStatus = new Chart(ctx, {
+    type:'bar',
+    data:{labels:dmus, datasets:[
+      {label:'Eficiente',   data:dmus.map(d=>RAW.status_counts[d]['Eficiente']),backgroundColor:'#22c55e',borderRadius:3},
+      {label:'Com Slack',   data:dmus.map(d=>RAW.status_counts[d]['Ineficiente com Slack']),backgroundColor:'#f59e0b',borderRadius:3},
+      {label:'Ineficiente', data:dmus.map(d=>RAW.status_counts[d]['Ineficiente']),backgroundColor:'#ef4444',borderRadius:3},
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,font:{size:10,family:'Inter'},color:'#122018'}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw} indicadores`}},
+      },
+      scales:{
+        x:{stacked:true, grid:{display:false}, ticks:{font:{size:10,family:'Inter'},color:'#122018'}},
+        y:{stacked:true, max:7, grid:{color:'#daeee2'},
+          ticks:{font:{size:10,family:'DM Mono'},color:'#587868',stepSize:1}}
+      },
+      animation:{duration:600,easing:'easeOutQuart'}
+    }
+  });
+}
+
+function updateChartSlacks(){
+  const dmus = getFilteredDMUs();
+  const datasets = RAW.ind_short.map((ind,i) => ({
+    label:ind, data:dmus.map(d=>RAW.slacks_by_ind[d][i]),
+    backgroundColor:`hsla(${130+i*15},55%,${40+i*4}%,0.75)`,
+    borderColor:`hsla(${130+i*15},65%,${30+i*4}%,1)`,
+    borderWidth:1.5, borderRadius:3,
+  }));
+  const ctx = document.getElementById('chartSlacks'); if(!ctx) return;
+  if(charts.chartSlacks) charts.chartSlacks.destroy();
+  charts.chartSlacks = new Chart(ctx, {
+    type:'bar', data:{labels:dmus, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:10,font:{size:9,family:'Inter'},color:'#122018'}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}`}},
+      },
+      scales:{
+        x:{stacked:false, grid:{display:false}, ticks:{font:{size:10,family:'Inter'},color:'#122018'}},
+        y:{grid:{color:'#daeee2'}, ticks:{font:{size:10,family:'DM Mono'},color:'#587868'}}
+      },
+      animation:{duration:600,easing:'easeOutQuart'}
+    }
+  });
+}
+
+function updateChartRadar(){
+  const dmus = getFilteredDMUs();
+  const datasets = dmus.map((d,i) => ({
+    label:d, data:RAW.scores_by_ind[d],
+    borderColor:DMU_COLORS[RAW.dmus.indexOf(d)],
+    backgroundColor:DMU_COLORS[RAW.dmus.indexOf(d)]+'22',
+    borderWidth:2, pointRadius:3,
+    pointBackgroundColor:DMU_COLORS[RAW.dmus.indexOf(d)],
+  }));
+  const ctx = document.getElementById('chartRadar'); if(!ctx) return;
+  if(charts.chartRadar) charts.chartRadar.destroy();
+  charts.chartRadar = new Chart(ctx, {
+    type:'radar', data:{labels:RAW.ind_short, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:10,font:{size:10,family:'Inter'},color:'#122018'}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw.toFixed(4)}`}},
+      },
+      scales:{r:{
+        min:0, max:1.05,
+        grid:{color:'#bcfcd4'}, angleLines:{color:'#80f5ab'},
+        ticks:{backdropColor:'transparent',font:{size:9,family:'DM Mono'},color:'#587868',stepSize:0.25},
+        pointLabels:{font:{size:9,family:'Inter'},color:'#122018'},
+      }},
+      animation:{duration:700,easing:'easeOutQuart'}
+    }
+  });
+}
+
+function updateChartLinha(){
+  const dmus   = getFilteredDMUs();
+  const sorted = [...dmus].sort((a,b) => RAW.ranking[a].rank - RAW.ranking[b].rank);
+  const ctx    = document.getElementById('chartLinha'); if(!ctx) return;
+  if(charts.chartLinha) charts.chartLinha.destroy();
+  charts.chartLinha = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:sorted,
+      datasets:[
+        {label:'Média Geral (Score)',
+          data:sorted.map(d=>RAW.ranking[d].media),
+          borderColor:'#1a7a44', backgroundColor:'rgba(26,122,68,0.12)',
+          borderWidth:2.5, pointRadius:6, pointBackgroundColor:'#135c32',
+          fill:true, tension:0.3},
+        {label:'Linha de Eficiência Plena (1,0)',
+          data:sorted.map(()=>1.0),
+          borderColor:'#ef4444', borderDash:[6,4],
+          borderWidth:1.5, pointRadius:0, fill:false},
+        {label:'Meta Mínima (0,75)',
+          data:sorted.map(()=>0.75),
+          borderColor:'#f59e0b', borderDash:[4,4],
+          borderWidth:1.5, pointRadius:0, fill:false},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:14,font:{size:10,family:'Inter'},color:'#122018'}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw.toFixed?ctx.raw.toFixed(4):ctx.raw}`}},
+      },
+      scales:{
+        y:{min:0.3, max:1.05, grid:{color:'#daeee2'},
+          ticks:{font:{size:10,family:'DM Mono'},color:'#587868', callback:v=>v.toFixed(2)}},
+        x:{grid:{display:false}, ticks:{font:{size:10,family:'Inter'},color:'#122018'}}
+      },
+      animation:{duration:700, easing:'easeOutQuart'}
+    }
+  });
+}
+
+/* ─── INICIALIZAÇÃO ─────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  Chart.defaults.font.family = 'Inter';
+  updateAll();
+});
+</script>
+</body>
+</html>
